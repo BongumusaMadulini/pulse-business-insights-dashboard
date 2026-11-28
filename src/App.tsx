@@ -8,7 +8,7 @@ import { TransactionsProvider } from "./state/TransactionsContext";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/pulse-business-insights-dashboard">
       <TransactionsProvider>
         <Routes>
           <Route element={<AppShell />}>
