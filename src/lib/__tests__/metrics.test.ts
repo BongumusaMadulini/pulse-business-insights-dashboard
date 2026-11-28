@@ -55,6 +55,16 @@ describe("computeDashboardMetrics", () => {
     expect(m.revenue.changePct).toBeNull();
   });
 
+  it("yields previous 0 (not null) when prior period has only cancelled rows", () => {
+    const txs = [
+      tx({ date: "2026-11-05", amount: 500, type: "income", status: "completed" }),
+      tx({ date: "2026-10-15", amount: 800, type: "income", status: "cancelled" }),
+    ];
+    const m = computeDashboardMetrics(txs, range);
+    expect(m.revenue.previous).toBe(0);
+    expect(m.revenue.changePct).toBeNull();
+  });
+
   it("counts qualifying income transactions as orders", () => {
     const txs = [
       tx({ date: "2026-11-05", type: "income", status: "completed" }),

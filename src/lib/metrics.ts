@@ -35,8 +35,12 @@ export function previousRange(range: DateRange): DateRange {
   return { start: iso(prevStart), end: iso(prevEnd) };
 }
 
+function isQualifying(t: Transaction): boolean {
+  return t.status !== "cancelled" && t.status !== "pending";
+}
+
 function qualifying(transactions: Transaction[], type: Transaction["type"]): Transaction[] {
-  return transactions.filter((t) => t.type === type && t.status !== "cancelled" && t.status !== "pending");
+  return transactions.filter((t) => t.type === type && isQualifying(t));
 }
 
 function sumAmount(transactions: Transaction[]): number {
@@ -100,7 +104,7 @@ export function dailyTotals(
   const txs = filterByRange(transactions, range);
   const byDate = new Map<string, { revenue: number; expenses: number }>();
   for (const t of txs) {
-    if (t.status === "cancelled" || t.status === "pending") continue;
+    if (!isQualifying(t)) continue;
     const entry = byDate.get(t.date) ?? { revenue: 0, expenses: 0 };
     if (t.type === "income") entry.revenue += t.amount;
     else entry.expenses += t.amount;
