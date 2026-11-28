@@ -1,0 +1,6 @@
+date,customer,category,description,amount,type,status
+2026-11-01,Thuli Nkosi,Consulting,Strategy session,8500,income,completed
+2026-11-03,Signal Supplies,Software,Design tool subscription,1200,expense,completed
+2026-11-07,Naledi Botha,Retail,Custom order,4800,income,completed
+2026-11-12,City Power Co,Utilities,Electricity,2300,expense,completed
+2026-11-18,Lebo Mahlangu,Consulting,Monthly retainer,12000,income,pending
