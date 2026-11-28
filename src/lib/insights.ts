@@ -25,14 +25,26 @@ export function generateInsights(transactions: Transaction[], range: DateRange):
 
   // Revenue trend
   if (metrics.revenue.changePct === null) {
-    insights.push({
-      id: "revenue-trend",
-      type: "opportunity",
-      headline: "Revenue trend",
-      metric: "Not enough data",
-      explanation: "There is no prior period to compare against yet.",
-      action: "Keep tracking; a trend will appear once a full prior period exists.",
-    });
+    if (metrics.revenue.previous === null) {
+      insights.push({
+        id: "revenue-trend",
+        type: "opportunity",
+        headline: "Revenue trend",
+        metric: "Not enough data",
+        explanation: "There is no prior period to compare against yet.",
+        action: "Keep tracking; a trend will appear once a full prior period exists.",
+      });
+    } else {
+      // previous is a known value (0): a comparison is undefined, but the prior period exists.
+      insights.push({
+        id: "revenue-trend",
+        type: "opportunity",
+        headline: "Revenue trend",
+        metric: "No % comparison",
+        explanation: `Revenue was ${formatCurrencyZAR(metrics.revenue.previous)} in the prior period, so no percentage comparison is possible.`,
+        action: "Keep tracking; a percentage trend will appear once prior-period revenue is above zero.",
+      });
+    }
   } else {
     const up = metrics.revenue.changePct >= 0;
     insights.push({
@@ -64,16 +76,31 @@ export function generateInsights(transactions: Transaction[], range: DateRange):
   const previousExpenseCategories = categoryBreakdown(transactions, previousRange(range), "expense");
   for (const cat of expenseCategories) {
     const prevCat = previousExpenseCategories.find((c) => c.category === cat.category);
-    if (cat.pct >= EXPENSE_SHARE_THRESHOLD || (prevCat && cat.total > prevCat.total * 1.15)) {
-      insights.push({
-        id: `expense-watch-${cat.category}`,
-        type: "attention",
-        headline: `Expense watch: ${cat.category}`,
-        metric: `${cat.pct}% of expenses`,
-        explanation: `${cat.category} is a significant or fast-growing cost this period (${formatCurrencyZAR(cat.total)}).`,
-        action: `Review ${cat.category} spend for the period and confirm it is intentional.`,
-      });
+    const shareHit = cat.pct >= EXPENSE_SHARE_THRESHOLD;
+    const growthPct = prevCat && prevCat.total > 0 ? (cat.total - prevCat.total) / prevCat.total : null;
+    const growthHit = growthPct !== null && growthPct > 0.15;
+    if (!shareHit && !growthHit) continue;
+
+    let metric: string;
+    let explanation: string;
+    if (shareHit && growthHit) {
+      metric = `${cat.pct}% of expenses, ${formatPercent(growthPct)} vs previous period`;
+      explanation = `${cat.category} is a significant share of expenses (${cat.pct}%) and its spend grew ${formatPercent(growthPct)} vs the prior period.`;
+    } else if (growthHit) {
+      metric = `${formatPercent(growthPct)} vs previous period`;
+      explanation = `${cat.category} spend grew ${formatPercent(growthPct)} vs the prior period.`;
+    } else {
+      metric = `${cat.pct}% of expenses`;
+      explanation = `${cat.category} is now a significant share of expenses this period.`;
     }
+    insights.push({
+      id: `expense-watch-${cat.category}`,
+      type: "attention",
+      headline: `Expense watch: ${cat.category}`,
+      metric,
+      explanation,
+      action: `Review ${cat.category} spend for the period and confirm it is intentional.`,
+    });
   }
 
   // Low activity

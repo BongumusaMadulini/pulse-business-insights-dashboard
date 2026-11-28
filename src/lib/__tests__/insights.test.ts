@@ -43,4 +43,40 @@ describe("generateInsights", () => {
   it("returns an empty list when there are no transactions at all", () => {
     expect(generateInsights([], range)).toEqual([]);
   });
+
+  it("does not say fast-growing when expense watch fires on share alone", () => {
+    const txs = [
+      tx({ date: "2026-11-05", type: "expense", category: "Rent", amount: 900 }),
+      tx({ date: "2026-11-06", type: "expense", category: "Fuel", amount: 100 }),
+    ];
+    const watch = generateInsights(txs, range).find((i) => i.headline === "Expense watch: Rent");
+    expect(watch).toBeDefined();
+    expect(watch?.explanation).not.toMatch(/fast-growing/i);
+    expect(watch?.metric).toMatch(/% of expenses/);
+  });
+
+  it("states the actual growth when expense watch fires on growth alone", () => {
+    const txs = [
+      tx({ date: "2026-10-10", type: "expense", category: "Fuel", amount: 100 }),
+      tx({ date: "2026-10-11", type: "expense", category: "Misc", amount: 1000 }),
+      tx({ date: "2026-11-05", type: "expense", category: "Fuel", amount: 120 }),
+      tx({ date: "2026-11-06", type: "expense", category: "Misc", amount: 1000 }),
+    ];
+    const watch = generateInsights(txs, range).find((i) => i.headline === "Expense watch: Fuel");
+    expect(watch).toBeDefined();
+    expect(watch?.explanation).toMatch(/grew \+20\.0% vs the prior period/);
+    expect(watch?.explanation).not.toMatch(/significant share/i);
+    expect(watch?.metric).toMatch(/\+20\.0%/);
+  });
+
+  it("does not say no prior period when prior-period revenue is a known zero", () => {
+    const txs = [
+      tx({ date: "2026-10-10", type: "expense", amount: 200 }),
+      tx({ date: "2026-11-05", type: "income", amount: 500 }),
+    ];
+    const trend = generateInsights(txs, range).find((i) => i.headline === "Revenue trend");
+    expect(trend?.explanation).not.toMatch(/no prior period/i);
+    expect(trend?.explanation).toMatch(/R0\.00 in the prior period/);
+    expect(trend?.metric).not.toMatch(/not enough data/i);
+  });
 });
