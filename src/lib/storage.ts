@@ -10,9 +10,9 @@ export interface PersistedState {
 }
 
 export function loadPersistedState(): PersistedState | null {
-  const raw = localStorage.getItem(KEY);
-  if (!raw) return null;
   try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
     return JSON.parse(raw) as PersistedState;
   } catch {
     return null;
@@ -20,9 +20,18 @@ export function loadPersistedState(): PersistedState | null {
 }
 
 export function savePersistedState(state: PersistedState): void {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // Storage full (QuotaExceededError) or blocked (SecurityError): skip persisting
+    // rather than throwing from a React effect and unmounting the app.
+  }
 }
 
 export function clearPersistedState(): void {
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage unavailable: nothing to clear.
+  }
 }

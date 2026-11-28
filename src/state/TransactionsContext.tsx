@@ -27,7 +27,11 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const [dateRange, setDateRange] = useState<DateRange>(persisted?.dateRange ?? defaultRange());
 
   useEffect(() => {
-    savePersistedState({ transactions, isDemoData, dateRange });
+    if (isDemoData) {
+      clearPersistedState();
+    } else {
+      savePersistedState({ transactions, isDemoData, dateRange });
+    }
   }, [transactions, isDemoData, dateRange]);
 
   function importTransactions(rows: Transaction[]) {
