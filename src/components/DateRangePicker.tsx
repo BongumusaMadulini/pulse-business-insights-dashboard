@@ -7,10 +7,11 @@ const PRESETS: { label: string; days: number }[] = [
   { label: "90 days", days: 90 },
 ];
 
-function isoDaysAgo(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+function toLocalIso(d: Date): string {
+  const y = d.getFullYear();
+  const m = (d.getMonth() + 1).toString().padStart(2, "0");
+  const day = d.getDate().toString().padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 export function DateRangePicker({ value, onChange }: { value: DateRange; onChange: (r: DateRange) => void }) {
@@ -20,8 +21,13 @@ export function DateRangePicker({ value, onChange }: { value: DateRange; onChang
         <button
           key={p.label}
           type="button"
-          onClick={() => onChange({ start: isoDaysAgo(p.days), end: new Date().toISOString().slice(0, 10) })}
-          className="rounded-md border border-subtle px-3 py-1.5 text-sm text-muted hover:border-accent hover:text-primary"
+          onClick={() => {
+            const now = new Date();
+            const start = new Date(now);
+            start.setDate(start.getDate() - p.days);
+            onChange({ start: toLocalIso(start), end: toLocalIso(now) });
+          }}
+          className="rounded-card border border-subtle px-3 py-1.5 text-sm text-muted hover:border-accent hover:text-primary"
         >
           {p.label}
         </button>
@@ -31,8 +37,10 @@ export function DateRangePicker({ value, onChange }: { value: DateRange; onChang
         <input
           type="date"
           value={value.start}
-          onChange={(e) => onChange({ ...value, start: e.target.value })}
-          className="rounded-md border border-subtle bg-elevated px-2 py-1 text-primary"
+          onChange={(e) => {
+            if (e.target.value) onChange({ ...value, start: e.target.value });
+          }}
+          className="rounded-card border border-subtle bg-elevated px-2 py-1 text-primary"
         />
       </label>
       <label className="flex items-center gap-2 text-sm text-muted">
@@ -40,8 +48,10 @@ export function DateRangePicker({ value, onChange }: { value: DateRange; onChang
         <input
           type="date"
           value={value.end}
-          onChange={(e) => onChange({ ...value, end: e.target.value })}
-          className="rounded-md border border-subtle bg-elevated px-2 py-1 text-primary"
+          onChange={(e) => {
+            if (e.target.value) onChange({ ...value, end: e.target.value });
+          }}
+          className="rounded-card border border-subtle bg-elevated px-2 py-1 text-primary"
         />
       </label>
     </div>
