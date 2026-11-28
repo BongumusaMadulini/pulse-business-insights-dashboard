@@ -24,12 +24,12 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-app text-primary">
-      <aside className="hidden w-60 shrink-0 border-r border-subtle bg-surface md:block">
+      <aside className="hidden w-60 shrink-0 border-r border-subtle bg-surface md:block print:hidden">
         <Sidebar />
       </aside>
 
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
+        <div className="fixed inset-0 z-40 flex md:hidden print:hidden">
           <div
             ref={drawerRef}
             className="w-64 bg-surface outline-none"
