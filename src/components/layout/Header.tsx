@@ -24,7 +24,7 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
             Reset to demo data
           </button>
         )}
-        <a href="/sample-transactions.csv" download className="text-sm text-muted hover:text-primary">
+        <a href={`${import.meta.env.BASE_URL}sample-transactions.csv`} download className="text-sm text-muted hover:text-primary">
           Sample CSV
         </a>
         <button
