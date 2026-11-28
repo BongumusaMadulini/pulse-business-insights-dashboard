@@ -7,12 +7,15 @@ import { DateRangePicker } from "../components/DateRangePicker";
 import { RevenueExpenseChart } from "../components/charts/RevenueExpenseChart";
 import { CategoryChart } from "../components/charts/CategoryChart";
 import { RecentTransactions } from "../components/RecentTransactions";
+import { generateInsights } from "../lib/insights";
+import { InsightCard } from "../components/InsightCard";
 
 export function Overview() {
   const { transactions, dateRange, setDateRange } = useTransactions();
   const metrics = computeDashboardMetrics(transactions, dateRange);
   const trend = dailyTotals(transactions, dateRange);
   const categories = categoryBreakdown(transactions, dateRange, "income");
+  const insightPreview = generateInsights(transactions, dateRange).slice(0, 2);
   const count = (n: number) => n.toString();
 
   return (
@@ -41,6 +44,13 @@ export function Overview() {
         <h2 className="mb-2 text-sm font-medium text-muted">Recent transactions</h2>
         <RecentTransactions transactions={transactions} />
       </div>
+      {insightPreview.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {insightPreview.map((i) => (
+            <InsightCard key={i.id} insight={i} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
