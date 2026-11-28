@@ -1,6 +1,7 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Transaction, DateRange } from "../data/types";
 import { demoTransactions } from "../data/demoTransactions";
+import { loadPersistedState, savePersistedState, clearPersistedState } from "../lib/storage";
 
 function defaultRange(): DateRange {
   return { start: "2026-11-01", end: "2026-11-30" };
@@ -13,17 +14,40 @@ interface TransactionsContextValue {
   setIsDemoData: (v: boolean) => void;
   dateRange: DateRange;
   setDateRange: (r: DateRange) => void;
+  importTransactions: (rows: Transaction[]) => void;
+  resetToDemo: () => void;
 }
 
 const TransactionsContext = createContext<TransactionsContextValue | null>(null);
 
 export function TransactionsProvider({ children }: { children: ReactNode }) {
-  const [transactions, setTransactions] = useState<Transaction[]>(demoTransactions);
-  const [isDemoData, setIsDemoData] = useState(true);
-  const [dateRange, setDateRange] = useState<DateRange>(defaultRange());
+  const persisted = loadPersistedState();
+  const [transactions, setTransactions] = useState<Transaction[]>(persisted?.transactions ?? demoTransactions);
+  const [isDemoData, setIsDemoData] = useState<boolean>(persisted?.isDemoData ?? true);
+  const [dateRange, setDateRange] = useState<DateRange>(persisted?.dateRange ?? defaultRange());
+
+  useEffect(() => {
+    if (isDemoData) {
+      clearPersistedState();
+    } else {
+      savePersistedState({ transactions, isDemoData, dateRange });
+    }
+  }, [transactions, isDemoData, dateRange]);
+
+  function importTransactions(rows: Transaction[]) {
+    setTransactions(rows);
+    setIsDemoData(false);
+  }
+
+  function resetToDemo() {
+    clearPersistedState();
+    setTransactions(demoTransactions);
+    setIsDemoData(true);
+    setDateRange(defaultRange());
+  }
 
   const value = useMemo(
-    () => ({ transactions, setTransactions, isDemoData, setIsDemoData, dateRange, setDateRange }),
+    () => ({ transactions, setTransactions, isDemoData, setIsDemoData, dateRange, setDateRange, importTransactions, resetToDemo }),
     [transactions, isDemoData, dateRange],
   );
 
