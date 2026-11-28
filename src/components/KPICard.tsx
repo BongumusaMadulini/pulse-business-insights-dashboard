@@ -6,10 +6,13 @@ interface KPICardProps {
   label: string;
   comparison: PeriodComparison;
   format: (n: number) => string;
+  /** When true, flips the positive/negative color logic (e.g. for metrics where a decrease is good, like Expenses). */
+  invertColor?: boolean;
 }
 
-export function KPICard({ label, comparison, format }: KPICardProps) {
-  const positive = (comparison.changePct ?? 0) >= 0;
+export function KPICard({ label, comparison, format, invertColor = false }: KPICardProps) {
+  const rising = (comparison.changePct ?? 0) >= 0;
+  const positive = invertColor ? !rising : rising;
   return (
     <div className="rounded-card border border-subtle bg-surface p-5">
       <p className="text-sm text-muted">{label}</p>

@@ -3,8 +3,27 @@ import type { Transaction, DateRange } from "../data/types";
 import { demoTransactions } from "../data/demoTransactions";
 import { loadPersistedState, savePersistedState, clearPersistedState } from "../lib/storage";
 
-function defaultRange(): DateRange {
-  return { start: "2026-11-01", end: "2026-11-30" };
+function toLocalIso(d: Date): string {
+  const y = d.getFullYear();
+  const m = (d.getMonth() + 1).toString().padStart(2, "0");
+  const day = d.getDate().toString().padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Returns a `days`-wide date range ending on the latest transaction date in
+ * `transactions`. Falls back to a range ending today when `transactions` is
+ * empty, so the dashboard never anchors to a date no data can ever match.
+ */
+export function rangeCoveringLatest(transactions: Transaction[], days: number): DateRange {
+  let latestIso: string | null = null;
+  for (const t of transactions) {
+    if (latestIso === null || t.date > latestIso) latestIso = t.date;
+  }
+  const end = latestIso ? new Date(latestIso + "T00:00:00") : new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - (days - 1));
+  return { start: toLocalIso(start), end: toLocalIso(end) };
 }
 
 interface TransactionsContextValue {
@@ -24,7 +43,9 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const persisted = loadPersistedState();
   const [transactions, setTransactions] = useState<Transaction[]>(persisted?.transactions ?? demoTransactions);
   const [isDemoData, setIsDemoData] = useState<boolean>(persisted?.isDemoData ?? true);
-  const [dateRange, setDateRange] = useState<DateRange>(persisted?.dateRange ?? defaultRange());
+  const [dateRange, setDateRange] = useState<DateRange>(
+    persisted?.dateRange ?? rangeCoveringLatest(demoTransactions, 30),
+  );
 
   useEffect(() => {
     if (isDemoData) {
@@ -37,13 +58,14 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   function importTransactions(rows: Transaction[]) {
     setTransactions(rows);
     setIsDemoData(false);
+    setDateRange(rangeCoveringLatest(rows, 30));
   }
 
   function resetToDemo() {
     clearPersistedState();
     setTransactions(demoTransactions);
     setIsDemoData(true);
-    setDateRange(defaultRange());
+    setDateRange(rangeCoveringLatest(demoTransactions, 30));
   }
 
   const value = useMemo(
