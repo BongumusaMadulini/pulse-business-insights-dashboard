@@ -4,7 +4,7 @@ import { UploadModal } from "../import/UploadModal";
 import { useTransactions } from "../../state/TransactionsContext";
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
-  const { isDemoData } = useTransactions();
+  const { isDemoData, resetToDemo } = useTransactions();
   const [showUpload, setShowUpload] = useState(false);
 
   return (
@@ -19,6 +19,11 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
       </button>
       <div className="flex items-center gap-4">
         {isDemoData && <span className="text-sm text-muted">Demo data</span>}
+        {!isDemoData && (
+          <button type="button" onClick={resetToDemo} className="text-sm text-muted hover:text-primary">
+            Reset to demo data
+          </button>
+        )}
         <a href="/sample-transactions.csv" download className="text-sm text-muted hover:text-primary">
           Sample CSV
         </a>
