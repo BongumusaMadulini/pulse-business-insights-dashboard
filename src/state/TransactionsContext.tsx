@@ -13,6 +13,7 @@ interface TransactionsContextValue {
   setIsDemoData: (v: boolean) => void;
   dateRange: DateRange;
   setDateRange: (r: DateRange) => void;
+  importTransactions: (rows: Transaction[]) => void;
 }
 
 const TransactionsContext = createContext<TransactionsContextValue | null>(null);
@@ -22,8 +23,13 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const [isDemoData, setIsDemoData] = useState(true);
   const [dateRange, setDateRange] = useState<DateRange>(defaultRange());
 
+  function importTransactions(rows: Transaction[]) {
+    setTransactions(rows);
+    setIsDemoData(false);
+  }
+
   const value = useMemo(
-    () => ({ transactions, setTransactions, isDemoData, setIsDemoData, dateRange, setDateRange }),
+    () => ({ transactions, setTransactions, isDemoData, setIsDemoData, dateRange, setDateRange, importTransactions }),
     [transactions, isDemoData, dateRange],
   );
 
