@@ -1,12 +1,12 @@
 // src/components/InsightCard.tsx
-import type { Insight } from "../lib/insights";
-import { TrendingUp, AlertTriangle, Lightbulb } from "lucide-react";
+import type { Insight, InsightType } from "../lib/insights";
+import { TrendingUp, AlertTriangle, Lightbulb, type LucideIcon } from "lucide-react";
 
-const TYPE_META = {
+const TYPE_META: Record<InsightType, { icon: LucideIcon; color: string; border: string; label: string }> = {
   positive: { icon: TrendingUp, color: "text-positive", border: "border-l-positive", label: "Positive" },
   attention: { icon: AlertTriangle, color: "text-warning", border: "border-l-warning", label: "Attention" },
   opportunity: { icon: Lightbulb, color: "text-accent", border: "border-l-accent", label: "Opportunity" },
-} as const;
+};
 
 export function InsightCard({ insight }: { insight: Insight }) {
   const meta = TYPE_META[insight.type];
