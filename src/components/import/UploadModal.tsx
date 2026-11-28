@@ -26,16 +26,23 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   function handleFile(file: File) {
-    file.text().then((text) => {
-      const parsed = parseTransactionsCsv(text);
-      setResult(parsed);
-      if (parsed.rows.length === 0) {
-        setFileError("No valid rows could be imported. See errors below.");
+    file
+      .text()
+      .then((text) => {
+        const parsed = parseTransactionsCsv(text);
+        setResult(parsed);
+        if (parsed.rows.length === 0) {
+          setFileError("No valid rows could be imported. See errors below.");
+          setStage("error");
+        } else {
+          setStage("previewing");
+        }
+      })
+      .catch(() => {
+        setResult(null);
+        setFileError("Could not read this file. Please try again or choose a different file.");
         setStage("error");
-      } else {
-        setStage("previewing");
-      }
-    });
+      });
   }
 
   function confirmImport() {

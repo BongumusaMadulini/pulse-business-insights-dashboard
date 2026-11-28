@@ -29,13 +29,20 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
     }
   }
 
-  function headerButton(key: SortKey, label: string) {
+  function ariaSortFor(key: SortKey): "ascending" | "descending" | "none" {
+    if (sortKey !== key) return "none";
+    return sortDir === "asc" ? "ascending" : "descending";
+  }
+
+  function headerButton(key: SortKey, label: string, align: "left" | "right" = "left") {
     const active = sortKey === key;
     return (
       <button
         type="button"
         onClick={() => toggleSort(key)}
-        className="flex items-center gap-1 text-left text-xs font-medium uppercase tracking-wide text-muted hover:text-primary"
+        className={`flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          align === "right" ? "justify-end text-right" : "text-left"
+        }`}
       >
         {label}
         {active && (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
@@ -48,11 +55,11 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
       <table className="min-w-full divide-y divide-subtle text-sm">
         <thead>
           <tr>
-            <th className="px-4 py-3">{headerButton("date", "Date")}</th>
+            <th className="px-4 py-3" aria-sort={ariaSortFor("date")}>{headerButton("date", "Date")}</th>
             <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted">Customer</th>
             <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted">Category</th>
             <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted">Status</th>
-            <th className="px-4 py-3">{headerButton("amount", "Amount")}</th>
+            <th className="px-4 py-3" aria-sort={ariaSortFor("amount")}>{headerButton("amount", "Amount", "right")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-subtle">

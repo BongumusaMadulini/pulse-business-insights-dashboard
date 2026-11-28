@@ -26,10 +26,11 @@ export function Overview() {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPICard label="Revenue" comparison={metrics.revenue} format={formatCurrencyZAR} />
-        <KPICard label="Expenses" comparison={metrics.expenses} format={formatCurrencyZAR} />
+        <KPICard label="Expenses" comparison={metrics.expenses} format={formatCurrencyZAR} invertColor />
         <KPICard label="Net profit" comparison={metrics.netProfit} format={formatCurrencyZAR} />
         <KPICard label="Orders" comparison={metrics.orders} format={count} />
       </div>
+      <p className="text-xs text-muted">Totals exclude pending and cancelled transactions.</p>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="rounded-card border border-subtle bg-surface p-5">
           <h2 className="mb-2 text-sm font-medium text-muted">Revenue vs expenses</h2>
