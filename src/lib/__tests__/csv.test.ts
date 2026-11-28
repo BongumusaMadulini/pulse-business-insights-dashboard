@@ -46,6 +46,17 @@ describe("parseTransactionsCsv", () => {
     expect(result.errors.some((e) => /unterminated/i.test(e.message))).toBe(true);
   });
 
+  it("reports a readable error for a short row missing type/status values instead of throwing", () => {
+    // Only 5 fields supplied for 7 headers: `type` and `status` are left
+    // undefined by Papa Parse, which previously crashed .toLowerCase() calls.
+    const csv = `${HEADER}\n2026-11-01,A,B,C,100`;
+    expect(() => parseTransactionsCsv(csv)).not.toThrow();
+    const result = parseTransactionsCsv(csv);
+    expect(result.rows).toHaveLength(0);
+    expect(result.errors.length).toBeGreaterThanOrEqual(1);
+    expect(result.errors.some((e) => /type/i.test(e.message))).toBe(true);
+  });
+
   it("reports missing required columns", () => {
     const csv = "date,customer,category\n2026-11-01,A,B";
     const result = parseTransactionsCsv(csv);

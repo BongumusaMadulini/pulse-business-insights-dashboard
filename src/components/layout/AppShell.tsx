@@ -48,7 +48,7 @@ export function AppShell() {
         </div>
       )}
 
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Header onMenuClick={() => setMobileNavOpen(true)} />
         <main className="flex-1 overflow-x-hidden p-4 md:p-6">
           <Outlet />

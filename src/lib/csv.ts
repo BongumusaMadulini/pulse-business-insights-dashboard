@@ -63,6 +63,7 @@ export function parseTransactionsCsv(csvText: string): CsvParseResult {
   parsed.data.forEach((raw, index) => {
     const rowNum = index + 2; // +1 for header row, +1 for 1-based
     const canonical: Record<string, string> = {};
+    for (const field of REQUIRED_FIELDS) canonical[field] = "";
     for (const [rawHeader, value] of Object.entries(raw)) {
       const mapped = mapping[rawHeader];
       if (mapped) canonical[mapped] = (value ?? "").trim();

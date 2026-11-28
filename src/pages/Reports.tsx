@@ -59,6 +59,7 @@ export function Reports() {
           <p className="text-xl font-semibold text-primary print:text-black">{metrics.orders.current}</p>
         </div>
       </div>
+      <p className="text-xs text-muted print:text-black">Totals exclude pending and cancelled transactions.</p>
 
       <div className="rounded-card border border-subtle bg-surface p-4 print:border-black print:bg-white">
         <h2 className="mb-2 text-sm font-medium text-muted print:text-black">Revenue by category</h2>
