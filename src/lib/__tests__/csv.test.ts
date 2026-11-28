@@ -39,6 +39,13 @@ describe("parseTransactionsCsv", () => {
     expect(result.errors[0].message).toMatch(/type/i);
   });
 
+  it("surfaces Papa Parse's own errors when an unterminated quote swallows lines", () => {
+    const csv = `${HEADER}\n2026-11-01,"Thuli Nkosi,Consulting,Session,500,income,completed\n2026-11-02,B,C,D,100,income,completed\n2026-11-03,E,F,G,200,expense,completed`;
+    const result = parseTransactionsCsv(csv);
+    expect(result.errors.length).toBeGreaterThan(0);
+    expect(result.errors.some((e) => /unterminated/i.test(e.message))).toBe(true);
+  });
+
   it("reports missing required columns", () => {
     const csv = "date,customer,category\n2026-11-01,A,B";
     const result = parseTransactionsCsv(csv);

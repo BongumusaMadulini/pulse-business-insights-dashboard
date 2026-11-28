@@ -50,6 +50,10 @@ export function parseTransactionsCsv(csvText: string): CsvParseResult {
   const { mapping, missing } = mapHeaders(headers);
 
   const errors: CsvRowError[] = [];
+  for (const err of parsed.errors) {
+    const rowNum = err.row !== undefined ? err.row + 2 : 0;
+    errors.push({ row: rowNum, message: `Row ${err.row !== undefined ? rowNum : "?"}: ${err.message}` });
+  }
   if (missing.length > 0) {
     errors.push({ row: 0, message: `Missing required column(s): ${missing.join(", ")}` });
     return { rows: [], errors, totalRows: parsed.data.length };
