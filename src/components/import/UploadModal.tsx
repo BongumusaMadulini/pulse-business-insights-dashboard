@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, UploadCloud, CheckCircle2, AlertCircle } from "lucide-react";
 import { parseTransactionsCsv, type CsvParseResult } from "../../lib/csv";
 import { useTransactions } from "../../state/TransactionsContext";
@@ -10,6 +10,20 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
   const [stage, setStage] = useState<Stage>("idle");
   const [result, setResult] = useState<CsvParseResult | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    panelRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   function handleFile(file: File) {
     file.text().then((text) => {
@@ -33,7 +47,7 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-lg rounded-card border border-subtle bg-surface p-6" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+      <div ref={panelRef} tabIndex={-1} className="w-full max-w-lg rounded-card border border-subtle bg-surface p-6 outline-none" role="dialog" aria-modal="true" aria-labelledby="upload-title">
         <div className="flex items-center justify-between">
           <h2 id="upload-title" className="text-lg font-semibold text-primary">Import transactions</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-muted hover:bg-elevated hover:text-primary">
