@@ -1,10 +1,26 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 
 export function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    drawerRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileNavOpen]);
 
   return (
     <div className="flex min-h-screen bg-app text-primary">
@@ -14,7 +30,13 @@ export function AppShell() {
 
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="w-64 bg-surface" role="dialog" aria-modal="true">
+          <div
+            ref={drawerRef}
+            className="w-64 bg-surface outline-none"
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
+          >
             <Sidebar onNavigate={() => setMobileNavOpen(false)} />
           </div>
           <button
