@@ -6,6 +6,7 @@ import { KPICard } from "../components/KPICard";
 import { DateRangePicker } from "../components/DateRangePicker";
 import { RevenueExpenseChart } from "../components/charts/RevenueExpenseChart";
 import { CategoryChart } from "../components/charts/CategoryChart";
+import { RecentTransactions } from "../components/RecentTransactions";
 
 export function Overview() {
   const { transactions, dateRange, setDateRange } = useTransactions();
@@ -35,6 +36,10 @@ export function Overview() {
           <h2 className="mb-2 text-sm font-medium text-muted">Revenue by category</h2>
           <CategoryChart data={categories} />
         </div>
+      </div>
+      <div className="rounded-card border border-subtle bg-surface p-5">
+        <h2 className="mb-2 text-sm font-medium text-muted">Recent transactions</h2>
+        <RecentTransactions transactions={transactions} />
       </div>
     </div>
   );
