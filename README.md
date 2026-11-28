@@ -2,7 +2,7 @@
 
 Pulse is a lightweight business analytics dashboard that turns sales and expense transactions into clear performance metrics, interactive visualizations, and rule-based insights. Built as a responsive React application, it supports CSV imports, transaction exploration, period comparisons, and report exports — helping small businesses make more informed decisions from their data.
 
-**Live demo:** _coming soon — will be added once deployed to Vercel_
+**Live demo:** https://bongumusamadulini.github.io/pulse-business-insights-dashboard/
 
 ![Overview](docs/screenshots/overview.jpg)
 
@@ -25,7 +25,7 @@ Pulse is a lightweight business analytics dashboard that turns sales and expense
 - Papa Parse (CSV parsing)
 - Vitest + Testing Library (unit tests for the calculation layer)
 - LocalStorage (client-side persistence — no backend)
-- GitHub Actions (CI) + Vercel (deployment)
+- GitHub Actions (CI + deployment) + GitHub Pages (hosting)
 
 ## Getting started
 
